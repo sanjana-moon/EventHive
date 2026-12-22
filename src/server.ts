@@ -1,8 +1,10 @@
-import "dotenv/config";
-import { app } from "./app.js";
+import app from "./app";
+import config from "./config/index";
 
-const port = Number(process.env.PORT);
+const main = async () => {
+  app.listen(config.port, () => {
+    console.log(`Server running on port ${config.port}`);
+  });
+};
 
-app.listen(port, () => {
-  console.log(`EventHive listening on http://localhost:${port}`);
-});
+main();

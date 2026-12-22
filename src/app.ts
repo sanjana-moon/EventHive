@@ -1,11 +1,17 @@
-import express from "express";
+
+import express, { type Application, type Request, type Response } from "express";
 import cors from "cors";
 
-export const app = express();
+const app: Application = express();
 
 app.use(cors());
 app.use(express.json());
 
-app.get("/", (_req, res) => {
-  res.json({ message: "EventHive API is running" });
+app.get("/", (_req: Request, res: Response) => {
+  res.status(200).json({
+    success: true,
+    message: "EventHive API is running",
+  });
 });
+
+export default app;
