@@ -2,6 +2,9 @@ import bcrypt from "bcrypt";
 import { pool } from "../../config/db";
 import { AppError } from "../../utils/AppError";
 
+import jwt from "jsonwebtoken";
+import config from "../../config/index";
+
 type SignupPayload = {
   name: string;
   email: string;
@@ -36,4 +39,41 @@ const signup = async (payload: SignupPayload) => {
   return result.rows[0];
 };
 
-export const authService = { signup };
+const login = async (payload: { email: string; password: string }) => {
+  const { email, password } = payload;
+
+  const result = await pool.query(
+    `SELECT id, name, email, password, role FROM users WHERE email = $1`,
+    [email],
+  );
+
+  if ((result.rowCount ?? 0) === 0) {
+    throw new AppError(401, "Invalid email or password");
+  }
+
+  const user = result.rows[0];
+
+  const match = await bcrypt.compare(password, user.password);
+  if (!match) {
+    throw new AppError(401, "Invalid email or password");
+  }
+
+  const token = jwt.sign(
+    { id: user.id, role: user.role },
+    config.jwt_secret,
+    { expiresIn: config.jwt_expires_in } as jwt.SignOptions,
+  );
+
+  return {
+    token,
+    user: {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+    },
+  };
+};
+
+export const authService = { signup, login };
+
