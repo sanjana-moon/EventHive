@@ -196,4 +196,40 @@ const updateEvent = async (
   return result.rows[0];
 };
 
-export const eventService = { createEvent, getAllEvents, getEventById, updateEvent };
+const deleteEvent = async (id: number, userId: number) => {
+  // 1) Exists?
+  const existingRes = await pool.query(
+    `SELECT id, organizer_id FROM events WHERE id = $1`,
+    [id],
+  );
+  if ((existingRes.rowCount ?? 0) === 0) {
+    throw new AppError(404, "Event not found");
+  }
+
+  const existing = existingRes.rows[0];
+
+  // 2) Ownership?
+  if (existing.organizer_id !== userId) {
+    throw new AppError(403, "Forbidden");
+  }
+
+  // 3) Any confirmed bookings?
+  const confirmedRes = await pool.query(
+    `SELECT EXISTS(
+       SELECT 1 FROM bookings
+       WHERE event_id = $1 AND status = 'confirmed'
+     ) AS has_confirmed`,
+    [id],
+  );
+
+  if (confirmedRes.rows[0].has_confirmed) {
+    throw new AppError(400, "Event has confirmed bookings");
+  }
+
+  // 4) Delete — cancelled bookings cascade automatically
+  await pool.query(`DELETE FROM events WHERE id = $1`, [id]);
+
+  return null;
+};
+
+export const eventService = { createEvent, getAllEvents, getEventById, updateEvent, deleteEvent };

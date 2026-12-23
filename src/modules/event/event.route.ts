@@ -30,3 +30,11 @@ router.patch(
   validateRequest(updateEventSchema),
   eventController.updateEvent,
 );
+
+// DELETE /api/v1/events/:id — organizer who owns the event
+router.delete(
+  "/:id",
+  authenticate,
+  authorize("organizer"),
+  eventController.deleteEvent,
+);
