@@ -13,7 +13,7 @@ const signup = async (payload: SignupPayload) => {
   const { name, email, password } = payload;
   const role = payload.role ?? "attendee";
 
-  // 1) email taken?
+  // email Check
   const existing = await pool.query(
     `SELECT id FROM users WHERE email = $1`,
     [email],
@@ -22,10 +22,10 @@ const signup = async (payload: SignupPayload) => {
     throw new AppError(409, "Email already registered");
   }
 
-  // 2) hash (salt rounds 10 — spec says 8..12)
+  // hash (salt rounds 10 — spec says 8..12)
   const hashed = await bcrypt.hash(password, 10);
 
-  // 3) insert and return safe fields (never password)
+  // insert and return safe fields (never password)
   const result = await pool.query(
     `INSERT INTO users (name, email, password, role)
      VALUES ($1, $2, $3, $4)
