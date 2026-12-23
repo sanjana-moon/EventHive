@@ -16,3 +16,8 @@ router.post(
 );
 
 export const eventRoute = router;
+
+// Public — no auth
+router.get("/", eventController.getAllEvents);
+// Public
+router.get("/:id", eventController.getEventById);
