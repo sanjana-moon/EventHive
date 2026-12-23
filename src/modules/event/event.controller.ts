@@ -45,4 +45,16 @@ const getEventById = asyncHandler(async (req: Request, res: Response) => {
   });
 });
 
-export const eventController = { createEvent, getAllEvents, getEventById };
+const updateEvent = asyncHandler(async (req: Request, res: Response) => {
+  const id = parseId(req.params.id);
+  const userId = (req.user as { id: number }).id;
+  const result = await eventService.updateEvent(id, req.body, userId);
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: "Event updated successfully",
+    data: result,
+  });
+});
+
+export const eventController = { createEvent, getAllEvents, getEventById, updateEvent };
