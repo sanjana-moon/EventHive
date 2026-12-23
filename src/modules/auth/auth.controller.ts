@@ -13,4 +13,14 @@ const signup = asyncHandler(async (req: Request, res: Response) => {
   });
 });
 
-export const authController = { signup };
+const login = asyncHandler(async (req: Request, res: Response) => {
+  const result = await authService.login(req.body);
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: "Login successful",
+    data: result,
+  });
+});
+
+export const authController = { signup, login };
