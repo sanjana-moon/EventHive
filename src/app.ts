@@ -4,10 +4,14 @@ import { authRoute } from "./modules/auth/auth.route";
 import { authenticate, authorize } from "./middleware/auth";
 import globalErrorHandler from "./middleware/globalErrorHandler";
 
+import { eventRoute } from "./modules/event/event.route";
+
 const app: Application = express();
 
 app.use(cors());
 app.use(express.json());
+
+app.use("/api/v1/events", eventRoute);
 
 app.get("/", (_req: Request, res: Response) => {
   res.status(200).json({
