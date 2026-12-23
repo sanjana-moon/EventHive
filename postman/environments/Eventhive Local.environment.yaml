@@ -1,0 +1,4 @@
+name: Eventhive Local
+values:
+  - key: baseUrl
+    value: ''
