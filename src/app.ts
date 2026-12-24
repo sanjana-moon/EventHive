@@ -1,17 +1,14 @@
 import express, { type Application, type Request, type Response } from "express";
 import cors from "cors";
 import { authRoute } from "./modules/auth/auth.route";
-import { authenticate, authorize } from "./middleware/auth";
-import globalErrorHandler from "./middleware/globalErrorHandler";
-
 import { eventRoute } from "./modules/event/event.route";
+import { bookingRoute } from "./modules/booking/booking.route";
+import globalErrorHandler from "./middleware/globalErrorHandler";
 
 const app: Application = express();
 
 app.use(cors());
 app.use(express.json());
-
-app.use("/api/v1/events", eventRoute);
 
 app.get("/", (_req: Request, res: Response) => {
   res.status(200).json({
@@ -21,22 +18,18 @@ app.get("/", (_req: Request, res: Response) => {
 });
 
 app.use("/api/v1/auth", authRoute);
+app.use("/api/v1/events", eventRoute);
+app.use("/api/v1/bookings", bookingRoute);
 
-// TEMP debug — remove after verifying auth
-app.get("/api/v1/_whoami", authenticate, (req, res) => {
-  res.json({ success: true, message: "ok", data: req.user });
+// 404 handler for unknown routes — must be after all routes
+app.use((_req: Request, res: Response) => {
+  res.status(404).json({
+    success: false,
+    message: "Route not found",
+  });
 });
 
-app.get(
-  "/api/v1/_organizer-only",
-  authenticate,
-  authorize("organizer"),
-  (_req, res) => {
-    res.json({ success: true, message: "ok", data: null });
-  },
-);
-
-// MUST be last
+// Global error handler — must be the very last middleware
 app.use(globalErrorHandler);
 
 export default app;
